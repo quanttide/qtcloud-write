@@ -4,6 +4,10 @@
 
 ### Added
 
+- `material language` 语言审计(自然语言六层:落点、术语、数字、句法、语用;编程语言四层并跑),自 `qtfounder language` 整体迁入(qtfounder 侧同步下线);契约在 `src/cli/src/language/default-contract.toml`,查找顺序 `--rules` → `QTCLOUD_WRITE_LANGUAGE_CONTRACT` → 逐级往上 → `~/.config/qtcloud-write/language/` → 内嵌默认
+- `material write review` 报告并入语言学六层命中节(文本节 + JSON `language_findings` 字段),词与句的嫌疑与表达审计同一份报告,退出码合并计入
+- CI workflow:push/PR 时跑 `cargo test`
+
 - `material write` 表达审计(体裁、读者、主题三轴 + 空话、口号、指路、结构四层)与 `material write review` 读者评审,自 `qtfounder write` 整体迁入(qtfounder 侧同步下线);契约在 `src/cli/src/write/default-contract.toml`,查找顺序 `--rules` → `QTCLOUD_WRITE_CONTRACT` → 逐级往上 → `~/.config/qtcloud-write/write/`
 - 读者体会与 qtfounder `code review` 共用 `<数据根>/review/experiences.json`,靠 `domain` 区分,数据根解析保持一致,已记体会不丢
 - Skill `write-express`、`write-review` 随命令迁入 `src/cli/skills/`

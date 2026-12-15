@@ -5,7 +5,8 @@
 //! 地方。正本是 Skill `write-review`，这份命令只做两件事：
 //!
 //! 1. 出评审骨架，四节固定，让人与 AI 填同一份形状；
-//! 2. 把表达审计的命中当**卡点**贴进去——它们自带 `file:line`，正是报告要的位置。
+//! 2. 把表达审计的命中当**卡点**贴进去——它们自带 `file:line`，正是报告要的位置；
+//! 语言学六层（落点、术语、数字、句法、语用）的命中另起一节，词与句的嫌疑同一份报告。
 //!
 //! **立场：只从读者角度评，禁止从编辑或作者角度。**不问「作者想表达什么」，不替作者
 //! 重写，不评「写得好不好」——只问读者读到哪里、卡在哪、带走了什么。视角一换成作者，
@@ -18,10 +19,11 @@ use clap::Args;
 
 use super::checks::Selection;
 use super::contract::{Contract, ReviewRule};
+use super::exit;
 use super::model::Finding;
 use super::scan;
-use super::exit;
-use super::store::{Experience, Store, now_iso8601};
+use super::store::{now_iso8601, Experience, Store};
+use crate::language;
 
 /// 读者评审：出骨架，把表达审计的命中当卡点，从读者角度评。
 #[derive(Args, Debug)]
@@ -88,28 +90,40 @@ pub fn run(args: &WriteReviewArgs, json: bool) -> Result<i32, String> {
         },
     );
 
+    // 语言学六层命中：词与句的落点、术语、数字、句法、语用——与表达审计互补，同一份报告。
+    // 契约不给新参数：--rules 留给表达审计，语言学这份按它自己的查找口径（内嵌默认兜底）。
+    let language_contract = language::contract::Contract::load(None)?;
+    let (language_findings, _language_broken, _language_scanned) =
+        language::scan::scan(&args.root, &language_contract, "default");
+
+    let has_findings = !findings.is_empty() || !language_findings.is_empty();
+    let exit_code = if has_findings {
+        exit::FINDINGS
+    } else {
+        exit::OK
+    };
+
     let experiences = load_experiences(&args.root);
     if json {
-        render_json(&contract.review, &findings, &args.root, &experiences);
-        return Ok(if findings.is_empty() {
-            exit::OK
-        } else {
-            exit::FINDINGS
-        });
+        render_json(
+            &contract.review,
+            &findings,
+            &language_findings,
+            &args.root,
+            &experiences,
+        );
+        return Ok(exit_code);
     }
 
     render_text(
         &contract.review,
         &findings,
+        &language_findings,
         &args.root,
         args.example,
         &experiences,
     );
-    Ok(if findings.is_empty() {
-        exit::OK
-    } else {
-        exit::FINDINGS
-    })
+    Ok(exit_code)
 }
 
 /// 记一条读者体会：正文从标准输入读，谁的体会看 --user。多个读者各记各的。
@@ -190,6 +204,7 @@ fn load_experiences(root: &Path) -> Vec<Experience> {
 fn render_text(
     rules: &[ReviewRule],
     findings: &[Finding],
+    language_findings: &[language::model::Finding],
     root: &Path,
     example: bool,
     experiences: &[Experience],
@@ -230,6 +245,26 @@ fn render_text(
     }
     println!("视角别滑回作者侧：不写「作者应改成……」，只写「读者读到这会……」。\n");
 
+    println!("## 语言学命中（六层）");
+    if language_findings.is_empty() {
+        println!("语言学六层零命中：落点、术语、数字、句法、语用都没有越界。\n");
+    } else {
+        println!(
+            "语言学六层找到 {} 处嫌疑，词与句的形态问题，同样只报位置不判刑：\n",
+            language_findings.len()
+        );
+        for finding in language_findings {
+            println!(
+                "  [{}] {} — L{} — {}",
+                finding.severity.label(),
+                finding.kind.key(),
+                finding.line,
+                finding.excerpt
+            );
+        }
+        println!();
+    }
+
     println!("## 建议");
     println!("<从读者角度：哪一处补一句背景、哪一节该挪后、哪一段可以整段删>\n");
 
@@ -262,6 +297,7 @@ fn print_experiences(experiences: &[Experience]) {
 fn render_json(
     rules: &[ReviewRule],
     findings: &[Finding],
+    language_findings: &[language::model::Finding],
     root: &Path,
     experiences: &[Experience],
 ) {
@@ -289,6 +325,19 @@ fn render_json(
             })
         })
         .collect();
+    let language_json: Vec<serde_json::Value> = language_findings
+        .iter()
+        .map(|finding| {
+            serde_json::json!({
+                "severity": finding.severity.label(),
+                "kind": finding.kind.key(),
+                "path": finding.path,
+                "line": finding.line,
+                "excerpt": finding.excerpt,
+                "advice": finding.advice,
+            })
+        })
+        .collect();
     let experiences_json: Vec<serde_json::Value> = experiences
         .iter()
         .map(|exp| {
@@ -306,6 +355,7 @@ fn render_json(
             "reader_layers": READER_LAYERS,
             "rules": rules_json,
             "findings": findings_json,
+            "language_findings": language_json,
             "experiences": experiences_json,
         })
     );

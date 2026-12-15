@@ -85,7 +85,7 @@ mod tests {
         assert!(p.contains("宣传册"));
         assert!(p.contains("素材正文"));
         assert!(p.contains("过滤次要信息"));
-        assert!(p.contains("统一表达"));
+        assert!(p.contains("统一视角与语气"));
         assert!(p.contains("初稿"));
     }
 }

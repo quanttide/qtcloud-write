@@ -8,6 +8,7 @@ pub mod distill;
 pub mod express;
 pub mod frontmatter;
 pub mod journal;
+pub mod language;
 pub mod organize;
 pub mod write;
 pub mod writing;

@@ -6,6 +6,7 @@
 //!   material organize                           # O-Organize:LLM 提取主题 → 更新日志 YAML 归属
 //!   material distill <主题> [--refine]           # D-Distill:聚合条目;--refine 删除次要信息
 //!   material express <主题> [--goal 写作目标]      # E-Express:素材 → 成稿(默认自动判断意图)
+//!   material language [路径] [--kind 层] [--json]   # 语言审计:落点、术语、数字、句法、语用六层
 
 use std::path::PathBuf;
 
@@ -48,6 +49,8 @@ enum Commands {
     },
     /// 表达审计:体裁、读者、主题三轴,加空话、口号、指路、结构四层
     Write(narrative_engineering::write::WriteArgs),
+    /// 语言审计:落点、术语、数字、句法、语用六层,编程语言四层并跑
+    Language(narrative_engineering::language::LanguageArgs),
 }
 
 fn run(cli: Cli) -> Result<(), String> {
@@ -89,6 +92,15 @@ fn run(cli: Cli) -> Result<(), String> {
         }
         Commands::Write(args) => match narrative_engineering::write::run_write(&args) {
             // 退出码契约(0 无命中/1 有命中/2 用法错/3 目标缺席)由 write 模块自带,这里原样转发。
+            Ok(0) => Ok(()),
+            Ok(code) => std::process::exit(code),
+            Err(message) => {
+                eprintln!("{message}");
+                std::process::exit(narrative_engineering::write::exit::USAGE);
+            }
+        },
+        Commands::Language(args) => match narrative_engineering::language::run_language(&args) {
+            // 退出码契约同 write:0 无命中/1 有命中/2 用法错。
             Ok(0) => Ok(()),
             Ok(code) => std::process::exit(code),
             Err(message) => {
