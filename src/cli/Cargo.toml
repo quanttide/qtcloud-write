@@ -8,7 +8,12 @@ description = "量潮叙事工程实验室 — 写作工作流引擎(material �
 chrono = "0.4"
 clap = { version = "4", features = ["derive"] }
 quanttide-agent = "0.1"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
 ureq = "2"
+walkdir = "2"
 
 [[bin]]
 name = "material"

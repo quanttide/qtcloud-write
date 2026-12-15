@@ -1,5 +1,13 @@
 # Changelog
 
+## [未发布]
+
+### Added
+
+- `material write` 表达审计(体裁、读者、主题三轴 + 空话、口号、指路、结构四层)与 `material write review` 读者评审,自 `qtfounder write` 整体迁入(qtfounder 侧同步下线);契约在 `src/cli/src/write/default-contract.toml`,查找顺序 `--rules` → `QTCLOUD_WRITE_CONTRACT` → 逐级往上 → `~/.config/qtcloud-write/write/`
+- 读者体会与 qtfounder `code review` 共用 `<数据根>/review/experiences.json`,靠 `domain` 区分,数据根解析保持一致,已记体会不丢
+- Skill `write-express`、`write-review` 随命令迁入 `src/cli/skills/`
+
 ## [0.1.0-alpha.2] - 2026-05-05
 
 ### Fixtures
