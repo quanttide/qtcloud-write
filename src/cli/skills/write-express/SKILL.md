@@ -116,7 +116,7 @@ mkdir -p ~/.config/qtcloud-write/write && cp <qtcloud-write>/src/cli/src/write/d
 ```bash
 material write .
 qtfounder language . --rules apps/qtfounder/src/cli/src/language/default-contract.toml
-qtfounder docs . --rules apps/qtfounder/src/cli/src/docs/default-contract.toml
+qtcloud-docs docs . --rules ~/repos/quanttide/domains/quanttide-docs/apps/qtcloud-docs/src/cli/src/docs/default-contract.toml
 ```
 
 三个都要看，但不必都清零。`write` 报结构，`language` 报词句，`docs` 报块形状；同一处只改一次，改完再跑，别在三条命令之间来回拧。
