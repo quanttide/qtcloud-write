@@ -1,0 +1,5 @@
+# qtcloud-write 仓根 workspace：让 material 能作为 git 依赖被反向引用
+# （qtfounder 的写入闸门与 audit 需要调本仓的扫描库，见 qtcloud-write 的依赖方向说明）。
+[workspace]
+members = ["src/cli"]
+resolver = "2"
